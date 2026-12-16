@@ -237,15 +237,15 @@ class TestCli(unittest.TestCase):
             self.assertEqual(code, 0)
 
     def test_warnings_only_passes_check(self):
-        text = (
-            '[{"name": "db.sql.gz", "size": 10, "modified": "2026-11-04", "type": "database"},'
-            ' {"name": "db.sql.gz", "size": 10, "modified": "2026-11-04", "type": "database"},'
-            ' {"name": "u.zip", "size": 10, "modified": "2026-11-04", "type": "uploads"},'
-            ' {"name": "p.zip", "size": 10, "modified": "2026-11-04", "type": "plugins"}]'
-        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(manifest_file(directory))
+            entries = json.loads(path.read_text(encoding="utf-8"))
+        entries.append(entries[0])
+        text = json.dumps(entries)
         code, out = run_main(["-", "--check"], stdin_text=text)
         self.assertEqual(code, 0)
         self.assertIn("WARN:", out)
+        self.assertIn("duplicate-backup", out)
 
     def test_component_filter(self):
         with tempfile.TemporaryDirectory() as directory:
