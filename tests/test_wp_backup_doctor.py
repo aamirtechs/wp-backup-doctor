@@ -149,6 +149,12 @@ class TestAudit(unittest.TestCase):
 
 
 class TestParsing(unittest.TestCase):
+    def test_utf8_bom_before_manifest_or_listing(self):
+        for text in (GOOD_JSON, "site-db.sql.gz 100 2026-11-04 database"):
+            with self.subTest(text=text):
+                self.assertEqual(parse_input("\ufeff" + text, "test"),
+                                 parse_input(text, "test"))
+
     def test_listing_format(self):
         text = (
             "site-db.sql.gz 100 2026-11-04T02:15:00+00:00 database\n"

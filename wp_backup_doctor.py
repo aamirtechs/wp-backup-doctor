@@ -261,6 +261,7 @@ def parse_listing(text, source):
 
 def parse_input(text, source):
     """Detect JSON by its first non-space character, else parse a listing."""
+    text = text.removeprefix("\ufeff")
     stripped = text.lstrip()
     if stripped.startswith("{") or stripped.startswith("["):
         return parse_json_manifest(text, source)
