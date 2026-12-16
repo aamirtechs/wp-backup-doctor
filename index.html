@@ -298,6 +298,7 @@ function parseListing(text, source) {
 }
 
 function parseInput(text, source) {
+  text = text.replace(/^\uFEFF/, "");
   var stripped = text.replace(/^\s+/, "");
   if (stripped.indexOf("{") === 0 || stripped.indexOf("[") === 0) {
     return parseJSONManifest(text, source);
